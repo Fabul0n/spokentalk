@@ -1,0 +1,707 @@
+{
+    "items": [
+        {
+            "start": 3.03,
+            "end": 4.03,
+            "type": "word",
+            "content": "Так,",
+            "lang": "ru"
+        },
+        {
+            "start": 4.03,
+            "end": 5.03,
+            "type": "word",
+            "content": "всем",
+            "lang": "ru"
+        },
+        {
+            "start": 5.03,
+            "end": 5.79,
+            "type": "word",
+            "content": "привет,",
+            "lang": "ru"
+        },
+        {
+            "start": 6.47,
+            "end": 7.01,
+            "type": "word-parasite",
+            "content": "короче,",
+            "lang": "ru"
+        },
+        {
+            "start": 7.01,
+            "end": 8.47,
+            "type": "long-pause"
+        },
+        {
+            "start": 8.47,
+            "end": 9.07,
+            "type": "word-parasite",
+            "content": "блин,",
+            "lang": "ru"
+        },
+        {
+            "start": 9.21,
+            "end": 9.79,
+            "type": "word",
+            "content": "меня",
+            "lang": "ru"
+        },
+        {
+            "start": 9.79,
+            "end": 10.25,
+            "type": "word",
+            "content": "зовут",
+            "lang": "ru"
+        },
+        {
+            "start": 10.25,
+            "end": 11.67,
+            "type": "word",
+            "content": "Миша,",
+            "lang": "ru"
+        },
+        {
+            "start": 11.67,
+            "end": 12.39,
+            "type": "long-pause"
+        },
+        {
+            "start": 12.39,
+            "end": 12.61,
+            "type": "word",
+            "content": "вот",
+            "lang": "ru"
+        },
+        {
+            "start": 12.61,
+            "end": 14.03,
+            "type": "word",
+            "content": "я",
+            "lang": "ru"
+        },
+        {
+            "start": 14.03,
+            "end": 14.93,
+            "type": "word",
+            "content": "разработчик",
+            "lang": "ru"
+        },
+        {
+            "start": 14.93,
+            "end": 15.29,
+            "type": "word",
+            "content": "в",
+            "lang": "ru"
+        },
+        {
+            "start": 15.29,
+            "end": 15.87,
+            "type": "word",
+            "content": "компании",
+            "lang": "ru"
+        },
+        {
+            "start": 15.87,
+            "end": 16.59,
+            "type": "word",
+            "content": "Михалко",
+            "lang": "ru"
+        },
+        {
+            "start": 16.59,
+            "end": 16.99,
+            "type": "word",
+            "content": "Дев",
+            "lang": "ru"
+        },
+        {
+            "start": 16.99,
+            "end": 18.49,
+            "type": "word-parasite",
+            "content": "и,",
+            "lang": "ru"
+        },
+        {
+            "start": 18.79,
+            "end": 18.89,
+            "type": "word",
+            "content": "к",
+            "lang": "ru"
+        },
+        {
+            "start": 18.89,
+            "end": 19.19,
+            "type": "word",
+            "content": "сожалению,",
+            "lang": "ru"
+        },
+        {
+            "start": 19.55,
+            "end": 19.95,
+            "type": "word",
+            "content": "получаю",
+            "lang": "ru"
+        },
+        {
+            "start": 19.95,
+            "end": 20.45,
+            "type": "word",
+            "content": "оплату",
+            "lang": "ru"
+        },
+        {
+            "start": 20.45,
+            "end": 21.05,
+            "type": "word",
+            "content": "деньгами,",
+            "lang": "ru"
+        },
+        {
+            "start": 21.37,
+            "end": 23.07,
+            "type": "word-parasite",
+            "content": "вот,",
+            "lang": "ru"
+        },
+        {
+            "start": 23.25,
+            "end": 23.57,
+            "type": "word",
+            "content": "хотел",
+            "lang": "ru"
+        },
+        {
+            "start": 23.57,
+            "end": 23.79,
+            "type": "word",
+            "content": "бы,",
+            "lang": "ru"
+        },
+        {
+            "start": 23.81,
+            "end": 24.27,
+            "type": "word",
+            "content": "короче,",
+            "lang": "ru"
+        },
+        {
+            "start": 24.43,
+            "end": 24.53,
+            "type": "word",
+            "content": "вот,",
+            "lang": "ru"
+        },
+        {
+            "start": 24.73,
+            "end": 25.25,
+            "type": "word",
+            "content": "получать",
+            "lang": "ru"
+        },
+        {
+            "start": 25.25,
+            "end": 26.39,
+            "type": "word",
+            "content": "оплату,",
+            "lang": "ru"
+        },
+        {
+            "start": 26.49,
+            "end": 27.15,
+            "type": "word",
+            "content": "видео,",
+            "lang": "ru"
+        },
+        {
+            "start": 27.15,
+            "end": 27.39,
+            "type": "word",
+            "content": "как",
+            "lang": "ru"
+        },
+        {
+            "start": 27.39,
+            "end": 27.67,
+            "type": "word",
+            "content": "Ирина",
+            "lang": "ru"
+        },
+        {
+            "start": 27.67,
+            "end": 28.17,
+            "type": "word",
+            "content": "Михалко",
+            "lang": "ru"
+        },
+        {
+            "start": 28.17,
+            "end": 29.03,
+            "type": "word",
+            "content": "переодевается,",
+            "lang": "ru"
+        },
+        {
+            "start": 29.03,
+            "end": 29.45,
+            "type": "word",
+            "content": "вот",
+            "lang": "ru"
+        },
+        {
+            "start": 29.45,
+            "end": 29.65,
+            "type": "word",
+            "content": "так",
+            "lang": "ru"
+        },
+        {
+            "start": 29.65,
+            "end": 29.83,
+            "type": "word",
+            "content": "вот.",
+            "lang": "ru"
+        }
+    ],
+    "debug": {
+        "filler_threshold": 0.65,
+        "filler_quantile": 0.8,
+        "words": [
+            {
+                "index": 0,
+                "start": 3.03,
+                "end": 4.03,
+                "content": "Так,",
+                "lang": "ru",
+                "confidence": 0.2134,
+                "filler_score": 0.3988,
+                "is_word_parasite": false,
+                "reasons": [
+                    "low-asr-confidence"
+                ]
+            },
+            {
+                "index": 1,
+                "start": 4.03,
+                "end": 5.03,
+                "content": "всем",
+                "lang": "ru",
+                "confidence": 0.9409,
+                "filler_score": 0.1326,
+                "is_word_parasite": false,
+                "reasons": []
+            },
+            {
+                "index": 2,
+                "start": 5.03,
+                "end": 5.79,
+                "content": "привет,",
+                "lang": "ru",
+                "confidence": 0.9902,
+                "filler_score": 0.2803,
+                "is_word_parasite": false,
+                "reasons": [
+                    "long-pause-after"
+                ]
+            },
+            {
+                "index": 3,
+                "start": 6.47,
+                "end": 7.01,
+                "content": "короче,",
+                "lang": "ru",
+                "confidence": 0.9514,
+                "filler_score": 0.9408,
+                "is_word_parasite": true,
+                "reasons": [
+                    "long-pause-before",
+                    "long-pause-after"
+                ]
+            },
+            {
+                "index": 4,
+                "start": 8.47,
+                "end": 9.07,
+                "content": "блин,",
+                "lang": "ru",
+                "confidence": 0.8057,
+                "filler_score": 0.9448,
+                "is_word_parasite": true,
+                "reasons": [
+                    "long-pause-before"
+                ]
+            },
+            {
+                "index": 5,
+                "start": 9.21,
+                "end": 9.79,
+                "content": "меня",
+                "lang": "ru",
+                "confidence": 0.9497,
+                "filler_score": 0.0077,
+                "is_word_parasite": false,
+                "reasons": []
+            },
+            {
+                "index": 6,
+                "start": 9.79,
+                "end": 10.25,
+                "content": "зовут",
+                "lang": "ru",
+                "confidence": 0.9985,
+                "filler_score": 0,
+                "is_word_parasite": false,
+                "reasons": []
+            },
+            {
+                "index": 7,
+                "start": 10.25,
+                "end": 11.67,
+                "content": "Миша,",
+                "lang": "ru",
+                "confidence": 0.9894,
+                "filler_score": 0.5246,
+                "is_word_parasite": false,
+                "reasons": [
+                    "long-pause-after",
+                    "long-token-duration"
+                ]
+            },
+            {
+                "index": 8,
+                "start": 12.39,
+                "end": 12.61,
+                "content": "вот",
+                "lang": "ru",
+                "confidence": 0.8452,
+                "filler_score": 0.412,
+                "is_word_parasite": false,
+                "reasons": [
+                    "long-pause-before"
+                ]
+            },
+            {
+                "index": 9,
+                "start": 12.61,
+                "end": 14.03,
+                "content": "я",
+                "lang": "ru",
+                "confidence": 0.4309,
+                "filler_score": 0.5204,
+                "is_word_parasite": false,
+                "reasons": [
+                    "long-token-duration",
+                    "low-asr-confidence",
+                    "short-token"
+                ]
+            },
+            {
+                "index": 10,
+                "start": 14.03,
+                "end": 14.93,
+                "content": "разработчик",
+                "lang": "ru",
+                "confidence": 0.6841,
+                "filler_score": 0.1626,
+                "is_word_parasite": false,
+                "reasons": []
+            },
+            {
+                "index": 11,
+                "start": 14.93,
+                "end": 15.29,
+                "content": "в",
+                "lang": "ru",
+                "confidence": 0.8965,
+                "filler_score": 0.07,
+                "is_word_parasite": false,
+                "reasons": [
+                    "short-token"
+                ]
+            },
+            {
+                "index": 12,
+                "start": 15.29,
+                "end": 15.87,
+                "content": "компании",
+                "lang": "ru",
+                "confidence": 0.9766,
+                "filler_score": 0,
+                "is_word_parasite": false,
+                "reasons": []
+            },
+            {
+                "index": 13,
+                "start": 15.87,
+                "end": 16.59,
+                "content": "Михалко",
+                "lang": "ru",
+                "confidence": 0.7644,
+                "filler_score": 0.0661,
+                "is_word_parasite": false,
+                "reasons": []
+            },
+            {
+                "index": 14,
+                "start": 16.59,
+                "end": 16.99,
+                "content": "Дев",
+                "lang": "ru",
+                "confidence": 0.36,
+                "filler_score": 0.2034,
+                "is_word_parasite": false,
+                "reasons": [
+                    "low-asr-confidence"
+                ]
+            },
+            {
+                "index": 15,
+                "start": 16.99,
+                "end": 18.49,
+                "content": "и,",
+                "lang": "ru",
+                "confidence": 0.5112,
+                "filler_score": 0.6851,
+                "is_word_parasite": true,
+                "reasons": [
+                    "long-token-duration",
+                    "low-asr-confidence",
+                    "short-token",
+                    "hesitation-context"
+                ]
+            },
+            {
+                "index": 16,
+                "start": 18.79,
+                "end": 18.89,
+                "content": "к",
+                "lang": "ru",
+                "confidence": 0.9937,
+                "filler_score": 0.2893,
+                "is_word_parasite": false,
+                "reasons": [
+                    "short-token",
+                    "hesitation-context"
+                ]
+            },
+            {
+                "index": 17,
+                "start": 18.89,
+                "end": 19.19,
+                "content": "сожалению,",
+                "lang": "ru",
+                "confidence": 0.9985,
+                "filler_score": 0.0966,
+                "is_word_parasite": false,
+                "reasons": []
+            },
+            {
+                "index": 18,
+                "start": 19.55,
+                "end": 19.95,
+                "content": "получаю",
+                "lang": "ru",
+                "confidence": 0.9946,
+                "filler_score": 0.1611,
+                "is_word_parasite": false,
+                "reasons": []
+            },
+            {
+                "index": 19,
+                "start": 19.95,
+                "end": 20.45,
+                "content": "оплату",
+                "lang": "ru",
+                "confidence": 0.9961,
+                "filler_score": 0,
+                "is_word_parasite": false,
+                "reasons": []
+            },
+            {
+                "index": 20,
+                "start": 20.45,
+                "end": 21.05,
+                "content": "деньгами,",
+                "lang": "ru",
+                "confidence": 0.9824,
+                "filler_score": 0.0799,
+                "is_word_parasite": false,
+                "reasons": []
+            },
+            {
+                "index": 21,
+                "start": 21.37,
+                "end": 23.07,
+                "content": "вот,",
+                "lang": "ru",
+                "confidence": 0.293,
+                "filler_score": 0.7606,
+                "is_word_parasite": true,
+                "reasons": [
+                    "long-token-duration",
+                    "low-asr-confidence"
+                ]
+            },
+            {
+                "index": 22,
+                "start": 23.25,
+                "end": 23.57,
+                "content": "хотел",
+                "lang": "ru",
+                "confidence": 0.8149,
+                "filler_score": 0.0441,
+                "is_word_parasite": false,
+                "reasons": []
+            },
+            {
+                "index": 23,
+                "start": 23.57,
+                "end": 23.79,
+                "content": "бы,",
+                "lang": "ru",
+                "confidence": 0.9941,
+                "filler_score": 0.07,
+                "is_word_parasite": false,
+                "reasons": [
+                    "short-token"
+                ]
+            },
+            {
+                "index": 24,
+                "start": 23.81,
+                "end": 24.27,
+                "content": "короче,",
+                "lang": "ru",
+                "confidence": 0.9958,
+                "filler_score": 0.013,
+                "is_word_parasite": false,
+                "reasons": []
+            },
+            {
+                "index": 25,
+                "start": 24.43,
+                "end": 24.53,
+                "content": "вот,",
+                "lang": "ru",
+                "confidence": 0.8774,
+                "filler_score": 0.0514,
+                "is_word_parasite": false,
+                "reasons": []
+            },
+            {
+                "index": 26,
+                "start": 24.73,
+                "end": 25.25,
+                "content": "получать",
+                "lang": "ru",
+                "confidence": 0.9937,
+                "filler_score": 0.0496,
+                "is_word_parasite": false,
+                "reasons": []
+            },
+            {
+                "index": 27,
+                "start": 25.25,
+                "end": 26.39,
+                "content": "оплату,",
+                "lang": "ru",
+                "confidence": 0.999,
+                "filler_score": 0.1808,
+                "is_word_parasite": false,
+                "reasons": [
+                    "long-token-duration"
+                ]
+            },
+            {
+                "index": 28,
+                "start": 26.49,
+                "end": 27.15,
+                "content": "видео,",
+                "lang": "ru",
+                "confidence": 0.8486,
+                "filler_score": 0.0153,
+                "is_word_parasite": false,
+                "reasons": []
+            },
+            {
+                "index": 29,
+                "start": 27.15,
+                "end": 27.39,
+                "content": "как",
+                "lang": "ru",
+                "confidence": 0.9951,
+                "filler_score": 0,
+                "is_word_parasite": false,
+                "reasons": []
+            },
+            {
+                "index": 30,
+                "start": 27.39,
+                "end": 27.67,
+                "content": "Ирина",
+                "lang": "ru",
+                "confidence": 0.7917,
+                "filler_score": 0.0184,
+                "is_word_parasite": false,
+                "reasons": []
+            },
+            {
+                "index": 31,
+                "start": 27.67,
+                "end": 28.17,
+                "content": "Михалко",
+                "lang": "ru",
+                "confidence": 0.9914,
+                "filler_score": 0,
+                "is_word_parasite": false,
+                "reasons": []
+            },
+            {
+                "index": 32,
+                "start": 28.17,
+                "end": 29.03,
+                "content": "переодевается,",
+                "lang": "ru",
+                "confidence": 0.9733,
+                "filler_score": 0.0843,
+                "is_word_parasite": false,
+                "reasons": []
+            },
+            {
+                "index": 33,
+                "start": 29.03,
+                "end": 29.45,
+                "content": "вот",
+                "lang": "ru",
+                "confidence": 0.9751,
+                "filler_score": 0,
+                "is_word_parasite": false,
+                "reasons": []
+            },
+            {
+                "index": 34,
+                "start": 29.45,
+                "end": 29.65,
+                "content": "так",
+                "lang": "ru",
+                "confidence": 0.2964,
+                "filler_score": 0.2307,
+                "is_word_parasite": false,
+                "reasons": [
+                    "low-asr-confidence"
+                ]
+            },
+            {
+                "index": 35,
+                "start": 29.65,
+                "end": 29.83,
+                "content": "вот.",
+                "lang": "ru",
+                "confidence": 0.9341,
+                "filler_score": 0,
+                "is_word_parasite": false,
+                "reasons": []
+            }
+        ]
+    }
+}
