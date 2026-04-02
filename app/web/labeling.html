@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Filler Labeling</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { font-family: sans-serif; margin: 16px; background: #101114; color: #e8e8e8; }
+    .row { display: flex; gap: 10px; margin-bottom: 12px; align-items: center; }
+    select, button, input { background: #1b1d23; color: #e8e8e8; border: 1px solid #2f3340; padding: 8px; }
+    button { cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border: 1px solid #2f3340; padding: 6px; font-size: 13px; }
+    th { background: #171922; text-align: left; }
+    tr:nth-child(even) { background: #13161d; }
+    .muted { color: #9aa0b3; }
+    .status { margin-left: 8px; color: #8fd18a; }
+  </style>
+</head>
+<body>
+  <h2>Label Word Parasites</h2>
+  <div class="row">
+    <button id="reloadBtn">Reload Samples</button>
+    <label class="muted">Sample:</label>
+    <select id="sampleSelect"></select>
+    <button id="loadBtn">Load</button>
+    <button id="saveBtn">Save</button>
+    <span id="status" class="status"></span>
+  </div>
+  <div class="row">
+    <label><input type="checkbox" id="onlyUnlabeled" /> Show only unlabeled</label>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>start</th>
+        <th>end</th>
+        <th>word</th>
+        <th>lang</th>
+        <th>score</th>
+        <th>predicted</th>
+        <th>target</th>
+        <th>reasons</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <script>
+    const sampleSelect = document.getElementById("sampleSelect");
+    const rowsEl = document.getElementById("rows");
+    const statusEl = document.getElementById("status");
+    const onlyUnlabeled = document.getElementById("onlyUnlabeled");
+    let currentFilename = null;
+    let currentWords = [];
+
+    const setStatus = (text) => { statusEl.textContent = text; };
+
+    async function loadSamples() {
+      const res = await fetch("/labeling/api/samples");
+      const payload = await res.json();
+      sampleSelect.innerHTML = "";
+      for (const item of payload.items || []) {
+        const opt = document.createElement("option");
+        opt.value = item.filename;
+        opt.textContent = `${item.filename} (${item.labeled_count}/${item.word_count})`;
+        sampleSelect.appendChild(opt);
+      }
+      if ((payload.items || []).length > 0) {
+        currentFilename = payload.items[0].filename;
+      }
+    }
+
+    function renderRows() {
+      rowsEl.innerHTML = "";
+      const filtered = onlyUnlabeled.checked
+        ? currentWords.filter(w => w.target_is_word_parasite === null || w.target_is_word_parasite === undefined)
+        : currentWords;
+
+      for (const word of filtered) {
+        const tr = document.createElement("tr");
+        const target = word.target_is_word_parasite;
+        const targetVal = target === true ? "true" : target === false ? "false" : "";
+        tr.innerHTML = `
+          <td>${word.index ?? ""}</td>
+          <td>${word.start ?? ""}</td>
+          <td>${word.end ?? ""}</td>
+          <td>${word.content ?? ""}</td>
+          <td>${word.lang ?? ""}</td>
+          <td>${word.filler_score ?? ""}</td>
+          <td>${word.predicted_is_word_parasite ?? ""}</td>
+          <td>
+            <select data-index="${word.index}">
+              <option value="" ${targetVal === "" ? "selected" : ""}></option>
+              <option value="true" ${targetVal === "true" ? "selected" : ""}>true</option>
+              <option value="false" ${targetVal === "false" ? "selected" : ""}>false</option>
+            </select>
+          </td>
+          <td>${(word.reasons || []).join(", ")}</td>
+        `;
+        rowsEl.appendChild(tr);
+      }
+
+      rowsEl.querySelectorAll("select[data-index]").forEach(el => {
+        el.addEventListener("change", (e) => {
+          const idx = Number(e.target.dataset.index);
+          const value = e.target.value;
+          const word = currentWords.find(w => Number(w.index) === idx);
+          if (!word) return;
+          if (value === "true") word.target_is_word_parasite = true;
+          else if (value === "false") word.target_is_word_parasite = false;
+          else word.target_is_word_parasite = null;
+        });
+      });
+    }
+
+    async function loadSample() {
+      currentFilename = sampleSelect.value;
+      const res = await fetch(`/labeling/api/sample?filename=${encodeURIComponent(currentFilename)}`);
+      const payload = await res.json();
+      currentWords = payload.words || [];
+      renderRows();
+      setStatus(`Loaded ${currentFilename}`);
+    }
+
+    async function saveSample() {
+      if (!currentFilename) return;
+      const res = await fetch(`/labeling/api/sample/save?filename=${encodeURIComponent(currentFilename)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(currentWords),
+      });
+      if (!res.ok) {
+        setStatus("Save failed");
+        return;
+      }
+      setStatus(`Saved ${currentFilename}`);
+      await loadSamples();
+      sampleSelect.value = currentFilename;
+    }
+
+    document.getElementById("reloadBtn").addEventListener("click", loadSamples);
+    document.getElementById("loadBtn").addEventListener("click", loadSample);
+    document.getElementById("saveBtn").addEventListener("click", saveSample);
+    onlyUnlabeled.addEventListener("change", renderRows);
+
+    loadSamples().then(() => {
+      if (sampleSelect.options.length > 0) {
+        sampleSelect.value = currentFilename || sampleSelect.options[0].value;
+        loadSample();
+      }
+    });
+  </script>
+</body>
+</html>

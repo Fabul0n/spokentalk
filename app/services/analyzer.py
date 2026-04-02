@@ -5,6 +5,8 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+import joblib
+import numpy as np
 from faster_whisper import WhisperModel
 
 from app.schemas import AnalyzeDebug, AnalyzeItem, DebugWordScore, ItemType, WordLanguage
@@ -22,6 +24,8 @@ class SpeechAnalyzer:
         filler_quantile: float,
         filler_min_score: float,
         filler_max_ratio: float,
+        filler_model_path: str,
+        filler_model_threshold: float | None,
     ) -> None:
         self.model = WhisperModel(model_size, device=device, compute_type=compute_type)
         self.asr_initial_prompt = asr_initial_prompt
@@ -29,6 +33,14 @@ class SpeechAnalyzer:
         self.filler_quantile = filler_quantile
         self.filler_min_score = filler_min_score
         self.filler_max_ratio = filler_max_ratio
+        self.filler_model_threshold = filler_model_threshold
+
+        self.filler_model_bundle: dict[str, Any] | None = None
+        model_path = Path(filler_model_path)
+        if model_path.exists():
+            loaded = joblib.load(model_path)
+            if isinstance(loaded, dict) and "classifier" in loaded:
+                self.filler_model_bundle = loaded
 
     def analyze(
         self,
@@ -47,7 +59,6 @@ class SpeechAnalyzer:
                 vad_filter=True,
                 initial_prompt=self.asr_initial_prompt,
             )
-
             words = self._extract_words(segments)
             return self._build_events(words, debug=debug)
 
@@ -102,13 +113,8 @@ class SpeechAnalyzer:
         idx = int((len(sorted_values) - 1) * quantile)
         return sorted_values[idx]
 
-    def _detect_word_parasite_mask(
-        self, words: list[dict[str, Any]]
-    ) -> tuple[list[bool], list[float], float, list[list[str]]]:
+    def _compute_features(self, words: list[dict[str, Any]]) -> tuple[list[dict[str, float]], list[dict[str, Any]]]:
         n = len(words)
-        if n == 0:
-            return [], [], self.filler_min_score, []
-
         durations = [max(0.0, w["end"] - w["start"]) for w in words]
         pause_befores = [
             max(0.0, words[i]["start"] - words[i - 1]["end"]) if i > 0 else 0.0
@@ -121,8 +127,8 @@ class SpeechAnalyzer:
         uncertainties = [max(0.0, 1.0 - w["confidence"]) for w in words]
         lengths = [len(w["normalized"]) for w in words]
 
-        scores: list[float] = []
-        reasons_per_word: list[list[str]] = []
+        features: list[dict[str, float]] = []
+        diagnostics: list[dict[str, Any]] = []
         for i in range(n):
             repeated_prev = 1.0 if i > 0 and words[i]["normalized"] == words[i - 1]["normalized"] else 0.0
             repeated_next = (
@@ -139,49 +145,103 @@ class SpeechAnalyzer:
                 else 0.0
             )
 
-            reasons: list[str] = []
-            if repeated_prev > 0 or repeated_next > 0:
-                reasons.append("repeated-token")
-            if pause_score >= 1.0:
-                reasons.append("long-pause-before")
-            if pause_after_score >= 1.0:
-                reasons.append("long-pause-after")
-            if duration_score >= 1.0:
-                reasons.append("long-token-duration")
-            if uncertain_score >= 1.0:
-                reasons.append("low-asr-confidence")
-            if short_token > 0:
-                reasons.append("short-token")
-            if hesitation_context > 0:
-                reasons.append("hesitation-context")
+            features.append(
+                {
+                    "duration": durations[i],
+                    "pause_before": pause_befores[i],
+                    "pause_after": pause_afters[i],
+                    "confidence": words[i]["confidence"],
+                    "uncertainty": uncertainties[i],
+                    "token_len": float(lengths[i]),
+                    "repeated_prev": repeated_prev,
+                    "repeated_next": repeated_next,
+                    "pause_score": pause_score,
+                    "pause_after_score": pause_after_score,
+                    "duration_score": duration_score,
+                    "uncertainty_score": uncertain_score,
+                    "short_token": short_token,
+                    "hesitation_context": hesitation_context,
+                    "lang_ru": 1.0 if words[i]["lang"] == "ru" else 0.0,
+                    "lang_en": 1.0 if words[i]["lang"] == "en" else 0.0,
+                    "lang_mixed": 1.0 if words[i]["lang"] == "mixed" else 0.0,
+                    "lang_other": 1.0 if words[i]["lang"] == "other" else 0.0,
+                }
+            )
+            diagnostics.append(
+                {
+                    "repeated_prev": repeated_prev,
+                    "repeated_next": repeated_next,
+                    "pause_score": pause_score,
+                    "pause_after_score": pause_after_score,
+                    "duration_score": duration_score,
+                    "uncertainty_score": uncertain_score,
+                    "short_token": short_token,
+                    "hesitation_context": hesitation_context,
+                }
+            )
+        return features, diagnostics
 
+    def _build_rule_reasons(self, diag: dict[str, Any]) -> list[str]:
+        reasons: list[str] = []
+        if diag["repeated_prev"] > 0 or diag["repeated_next"] > 0:
+            reasons.append("repeated-token")
+        if diag["pause_score"] >= 1.0:
+            reasons.append("long-pause-before")
+        if diag["pause_after_score"] >= 1.0:
+            reasons.append("long-pause-after")
+        if diag["duration_score"] >= 1.0:
+            reasons.append("long-token-duration")
+        if diag["uncertainty_score"] >= 1.0:
+            reasons.append("low-asr-confidence")
+        if diag["short_token"] > 0:
+            reasons.append("short-token")
+        if diag["hesitation_context"] > 0:
+            reasons.append("hesitation-context")
+        return reasons
+
+    def _predict_with_ml(self, features: list[dict[str, float]]) -> tuple[list[bool], list[float], float, list[list[str]]]:
+        assert self.filler_model_bundle is not None
+        clf = self.filler_model_bundle["classifier"]
+        feature_names = self.filler_model_bundle.get("feature_names", sorted(features[0].keys()))
+        matrix = np.array([[row.get(name, 0.0) for name in feature_names] for row in features], dtype=float)
+        probs = clf.predict_proba(matrix)[:, 1].tolist()
+        threshold = self.filler_model_threshold
+        if threshold is None:
+            threshold = float(self.filler_model_bundle.get("threshold", 0.5))
+        mask = [p >= threshold for p in probs]
+        reasons = [["ml-probability"] if p >= threshold else [] for p in probs]
+        return mask, probs, threshold, reasons
+
+    def _predict_with_rules(
+        self, features: list[dict[str, float]], diagnostics: list[dict[str, Any]]
+    ) -> tuple[list[bool], list[float], float, list[list[str]]]:
+        scores: list[float] = []
+        reasons_per_word: list[list[str]] = []
+        for feat, diag in zip(features, diagnostics, strict=False):
             score = (
-                0.28 * repeated_prev
-                + 0.14 * repeated_next
-                + 0.20 * pause_score
-                + 0.12 * pause_after_score
-                + 0.14 * duration_score
-                + 0.10 * uncertain_score
-                + 0.07 * short_token
-                + 0.10 * hesitation_context
+                0.28 * feat["repeated_prev"]
+                + 0.14 * feat["repeated_next"]
+                + 0.20 * feat["pause_score"]
+                + 0.12 * feat["pause_after_score"]
+                + 0.14 * feat["duration_score"]
+                + 0.10 * feat["uncertainty_score"]
+                + 0.07 * feat["short_token"]
+                + 0.10 * feat["hesitation_context"]
             )
             scores.append(score)
-            reasons_per_word.append(reasons)
-
-        dynamic_threshold = max(
-            self.filler_min_score,
-            self._quantile(scores, self.filler_quantile),
-        )
+            reasons_per_word.append(self._build_rule_reasons(diag))
+        dynamic_threshold = max(self.filler_min_score, self._quantile(scores, self.filler_quantile))
         mask = [score >= dynamic_threshold for score in scores]
-
-        # Avoid over-predicting fillers on clean speech.
-        max_filler_count = max(1, int(self.filler_max_ratio * n))
-        if sum(mask) > max_filler_count:
-            ranked = sorted(range(n), key=lambda idx: scores[idx], reverse=True)
-            allowed = set(ranked[:max_filler_count])
-            mask = [idx in allowed and mask[idx] for idx in range(n)]
-
         return mask, scores, dynamic_threshold, reasons_per_word
+
+    def _cap_mask(self, mask: list[bool], scores: list[float]) -> list[bool]:
+        n = len(mask)
+        max_filler_count = max(1, int(self.filler_max_ratio * n))
+        if sum(mask) <= max_filler_count:
+            return mask
+        ranked = sorted(range(n), key=lambda idx: scores[idx], reverse=True)
+        allowed = set(ranked[:max_filler_count])
+        return [idx in allowed and mask[idx] for idx in range(n)]
 
     def _mask_to_spans(self, mask: list[bool], words: list[dict[str, Any]]) -> list[tuple[int, int]]:
         spans: list[tuple[int, int]] = []
@@ -208,14 +268,19 @@ class SpeechAnalyzer:
         if not words:
             return [], None
 
-        events: list[AnalyzeItem] = []
-        filler_mask, filler_scores, dynamic_threshold, reasons_per_word = self._detect_word_parasite_mask(words)
+        features, diagnostics = self._compute_features(words)
+        if self.filler_model_bundle is not None:
+            filler_mask, filler_scores, threshold, reasons_per_word = self._predict_with_ml(features)
+        else:
+            filler_mask, filler_scores, threshold, reasons_per_word = self._predict_with_rules(features, diagnostics)
+
+        filler_mask = self._cap_mask(filler_mask, filler_scores)
         filler_spans = self._mask_to_spans(filler_mask, words)
         span_starts = {start: end for start, end in filler_spans}
+        events: list[AnalyzeItem] = []
         i = 0
-        n = len(words)
 
-        while i < n:
+        while i < len(words):
             current = words[i]
             if i > 0:
                 prev = words[i - 1]
@@ -273,9 +338,8 @@ class SpeechAnalyzer:
                     )
                 )
             debug_payload = AnalyzeDebug(
-                filler_threshold=round(dynamic_threshold, 4),
+                filler_threshold=round(threshold, 4),
                 filler_quantile=self.filler_quantile,
                 words=debug_words,
             )
-
         return events, debug_payload

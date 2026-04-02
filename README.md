@@ -50,6 +50,11 @@ docker compose up --build
 
 Сервис будет доступен на `http://localhost:8000`, Swagger: `http://localhost:8000/docs`.
 
+### Веб-разметка
+
+Откройте `http://localhost:8000/labeling` для ручной разметки `target_is_word_parasite`.
+UI читает сэмплы из `APP_LABELING_SOURCE_DIR` и сохраняет результат в `APP_LABELING_OUTPUT_DIR`.
+
 ### Запуск на GPU (RTX 4080)
 
 Текущая конфигурация уже настроена на GPU:
@@ -87,6 +92,12 @@ docker compose up --build
 Дальше считается итоговый скор и автоматически выбирается порог внутри текущей записи.
 Это позволяет находить слова-паразиты даже если их нет в заранее заданном списке.
 
+### ML-детектор и fallback
+
+- Если есть файл модели `APP_FILLER_MODEL_PATH`, используется обучаемый классификатор.
+- Если файла модели нет, API автоматически откатывается на rule-based детектор.
+- Для ML порог берется из модели или переопределяется `APP_FILLER_MODEL_THRESHOLD`.
+
 ## Русский приоритет и английские слова
 
 - ASR работает в мультиязычном режиме с русским `initial_prompt`, чтобы русский оставался приоритетным.
@@ -104,6 +115,10 @@ docker compose up --build
 - `APP_FILLER_QUANTILE` (по умолчанию `0.8`; ниже -> агрессивнее выделение паразитов)
 - `APP_FILLER_MIN_SCORE` (по умолчанию `0.65`; ниже -> агрессивнее выделение паразитов)
 - `APP_FILLER_MAX_RATIO` (по умолчанию `0.3`; максимум доли слов с меткой `word-parasite`)
+- `APP_FILLER_MODEL_PATH` (по умолчанию `models/filler_classifier.joblib`)
+- `APP_FILLER_MODEL_THRESHOLD` (опционально `0..1`; ручной порог для ML)
+- `APP_LABELING_SOURCE_DIR` (по умолчанию `data/raw_analyze_responses`)
+- `APP_LABELING_OUTPUT_DIR` (по умолчанию `data/labeled_responses`)
 
 ## Grid search для снижения FPR
 
@@ -153,6 +168,17 @@ poetry run python scripts/build_filler_labeling_dataset.py \
 - `APP_FILLER_QUANTILE`
 - `APP_FILLER_MIN_SCORE`
 - `APP_FILLER_MAX_RATIO`
+
+## Обучение ML-детектора
+
+```bash
+poetry run python scripts/train_filler_classifier.py \
+  --dataset data/filler_val.json \
+  --output models/filler_classifier.joblib \
+  --target-fpr 0.12
+```
+
+Скрипт обучает классификатор и автоматически подбирает порог под целевой FPR.
 
 ## Полезные команды Poetry
 

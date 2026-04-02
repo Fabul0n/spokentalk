@@ -17,6 +17,12 @@ services:
       APP_FILLER_QUANTILE: 0.8
       APP_FILLER_MIN_SCORE: 0.65
       APP_FILLER_MAX_RATIO: 0.3
+      APP_FILLER_MODEL_PATH: models/filler_classifier.joblib
+      APP_LABELING_SOURCE_DIR: data/raw_analyze_responses
+      APP_LABELING_OUTPUT_DIR: data/labeled_responses
       NVIDIA_VISIBLE_DEVICES: all
       NVIDIA_DRIVER_CAPABILITIES: compute,utility
+    volumes:
+      - ./data:/home/python/data
+      - ./models:/home/python/models
     restart: unless-stopped
