@@ -5,8 +5,6 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-import joblib
-import numpy as np
 from faster_whisper import WhisperModel
 
 from app.schemas import AnalyzeDebug, AnalyzeItem, DebugWordScore, ItemType, WordLanguage
@@ -19,28 +17,30 @@ class SpeechAnalyzer:
         model_size: str,
         device: str,
         compute_type: str,
+        asr_language: str | None,
         asr_initial_prompt: str,
+        asr_beam_size: int,
+        asr_best_of: int,
+        asr_patience: float,
+        asr_condition_on_previous_text: bool,
+        asr_vad_filter: bool,
         pause_threshold_sec: float,
         filler_quantile: float,
         filler_min_score: float,
         filler_max_ratio: float,
-        filler_model_path: str,
-        filler_model_threshold: float | None,
     ) -> None:
         self.model = WhisperModel(model_size, device=device, compute_type=compute_type)
+        self.asr_language = asr_language
         self.asr_initial_prompt = asr_initial_prompt
+        self.asr_beam_size = asr_beam_size
+        self.asr_best_of = asr_best_of
+        self.asr_patience = asr_patience
+        self.asr_condition_on_previous_text = asr_condition_on_previous_text
+        self.asr_vad_filter = asr_vad_filter
         self.pause_threshold_sec = pause_threshold_sec
         self.filler_quantile = filler_quantile
         self.filler_min_score = filler_min_score
         self.filler_max_ratio = filler_max_ratio
-        self.filler_model_threshold = filler_model_threshold
-
-        self.filler_model_bundle: dict[str, Any] | None = None
-        model_path = Path(filler_model_path)
-        if model_path.exists():
-            loaded = joblib.load(model_path)
-            if isinstance(loaded, dict) and "classifier" in loaded:
-                self.filler_model_bundle = loaded
 
     def analyze(
         self,
@@ -54,10 +54,14 @@ class SpeechAnalyzer:
             temp.flush()
             segments, _ = self.model.transcribe(
                 temp.name,
-                language=None,
+                language=self.asr_language,
                 word_timestamps=True,
-                vad_filter=True,
+                vad_filter=self.asr_vad_filter,
                 initial_prompt=self.asr_initial_prompt,
+                beam_size=self.asr_beam_size,
+                best_of=self.asr_best_of,
+                patience=self.asr_patience,
+                condition_on_previous_text=self.asr_condition_on_previous_text,
             )
             words = self._extract_words(segments)
             return self._build_events(words, debug=debug)
@@ -96,6 +100,18 @@ class SpeechAnalyzer:
         if "mixed" in langs:
             return WordLanguage.mixed
         return WordLanguage.other
+
+    def _format_timecode(self, seconds: float) -> str:
+        clamped = max(0.0, float(seconds))
+        total_ms = int(round(clamped * 1000))
+        hours = total_ms // 3_600_000
+        rem = total_ms % 3_600_000
+        minutes = rem // 60_000
+        rem %= 60_000
+        secs = rem // 1000
+        ms = rem % 1000
+        sub = f"{ms:03d}0"
+        return f"{hours:02d}:{minutes:02d}:{secs:02d}:{sub}"
 
     def _positive_zscore(self, value: float, baseline: list[float]) -> float:
         if not baseline:
@@ -199,19 +215,6 @@ class SpeechAnalyzer:
             reasons.append("hesitation-context")
         return reasons
 
-    def _predict_with_ml(self, features: list[dict[str, float]]) -> tuple[list[bool], list[float], float, list[list[str]]]:
-        assert self.filler_model_bundle is not None
-        clf = self.filler_model_bundle["classifier"]
-        feature_names = self.filler_model_bundle.get("feature_names", sorted(features[0].keys()))
-        matrix = np.array([[row.get(name, 0.0) for name in feature_names] for row in features], dtype=float)
-        probs = clf.predict_proba(matrix)[:, 1].tolist()
-        threshold = self.filler_model_threshold
-        if threshold is None:
-            threshold = float(self.filler_model_bundle.get("threshold", 0.5))
-        mask = [p >= threshold for p in probs]
-        reasons = [["ml-probability"] if p >= threshold else [] for p in probs]
-        return mask, probs, threshold, reasons
-
     def _predict_with_rules(
         self, features: list[dict[str, float]], diagnostics: list[dict[str, Any]]
     ) -> tuple[list[bool], list[float], float, list[list[str]]]:
@@ -269,11 +272,9 @@ class SpeechAnalyzer:
             return [], None
 
         features, diagnostics = self._compute_features(words)
-        if self.filler_model_bundle is not None:
-            filler_mask, filler_scores, threshold, reasons_per_word = self._predict_with_ml(features)
-        else:
-            filler_mask, filler_scores, threshold, reasons_per_word = self._predict_with_rules(features, diagnostics)
-
+        filler_mask, filler_scores, threshold, reasons_per_word = self._predict_with_rules(
+            features, diagnostics
+        )
         filler_mask = self._cap_mask(filler_mask, filler_scores)
         filler_spans = self._mask_to_spans(filler_mask, words)
         span_starts = {start: end for start, end in filler_spans}
@@ -288,8 +289,8 @@ class SpeechAnalyzer:
                 if gap >= self.pause_threshold_sec:
                     events.append(
                         AnalyzeItem(
-                            start=round(prev["end"], 3),
-                            end=round(current["start"], 3),
+                            start=self._format_timecode(prev["end"]),
+                            end=self._format_timecode(current["start"]),
                             type=ItemType.long_pause,
                         )
                     )
@@ -299,8 +300,8 @@ class SpeechAnalyzer:
                 content = " ".join(words[idx]["raw"] for idx in range(i, end + 1)).strip()
                 events.append(
                     AnalyzeItem(
-                        start=round(words[i]["start"], 3),
-                        end=round(words[end]["end"], 3),
+                        start=self._format_timecode(words[i]["start"]),
+                        end=self._format_timecode(words[end]["end"]),
                         type=ItemType.word_parasite,
                         content=content,
                         lang=self._span_language(words, i, end),
@@ -311,8 +312,8 @@ class SpeechAnalyzer:
 
             events.append(
                 AnalyzeItem(
-                    start=round(current["start"], 3),
-                    end=round(current["end"], 3),
+                    start=self._format_timecode(current["start"]),
+                    end=self._format_timecode(current["end"]),
                     type=ItemType.word,
                     content=current["raw"],
                     lang=WordLanguage(current["lang"]),
@@ -327,8 +328,8 @@ class SpeechAnalyzer:
                 debug_words.append(
                     DebugWordScore(
                         index=idx,
-                        start=round(word["start"], 3),
-                        end=round(word["end"], 3),
+                        start=self._format_timecode(word["start"]),
+                        end=self._format_timecode(word["end"]),
                         content=word["raw"],
                         lang=WordLanguage(word["lang"]),
                         confidence=round(word["confidence"], 4),
